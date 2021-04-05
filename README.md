@@ -29,23 +29,29 @@
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 
-txtai builds an AI-powered index over sections of text. txtai supports building text indices to perform similarity searches and create extractive question-answering based systems. txtai also has functionality for zero-shot classification.
+txtai executes machine-learning workflows to transform data and build AI-powered text indices to perform similarity search.
 
 ![demo](https://raw.githubusercontent.com/neuml/txtai/master/demo.gif)
 
-NeuML uses txtai and/or the concepts behind it to power all of our Natural Language Processing (NLP) applications. Example applications:
+Summary of txtai features:
 
-- [paperai](https://github.com/neuml/paperai) - AI-powered literature discovery and review engine for medical/scientific papers
-- [tldrstory](https://github.com/neuml/tldrstory) - AI-powered understanding of headlines and story text
-- [neuspo](https://neuspo.com) - Fact-driven, real-time sports event and news site
-- [codequestion](https://github.com/neuml/codequestion) - Ask coding questions directly from the terminal
+- 🔎 Large-scale similarity search with multiple index backends ([Faiss](https://github.com/facebookresearch/faiss), [Annoy](https://github.com/spotify/annoy), [Hnswlib](https://github.com/nmslib/hnswlib))
+- 📄 Create embeddings for text snippets, documents, audio and images. Supports word and transformer vectors.
+- 💡 Machine-learning pipelines to run extractive question-answering, zero-shot labeling, transcription, translation, summarization and text extraction
+- ↪️️ Workflows that join multiple pipelines together to execute higher level business logic. txtai processes can be microservices or full-fledged indexing workflows.
+- 🔗 API that supports [JavaScript](https://github.com/neuml/txtai.js), [Java](https://github.com/neuml/txtai.java), [Rust](https://github.com/neuml/txtai.rs) and [Go](https://github.com/neuml/txtai.go)
+- ☁️ Cloud-native architecture that scales out with container orchestration systems (e.g. Kubernetes)
 
-txtai is built on the following stack:
+NeuML uses txtai and/or the concepts behind it to power all of our Natural Language Processing (NLP) applications. Applications include:
 
-- [sentence-transformers](https://github.com/UKPLab/sentence-transformers)
-- [transformers](https://github.com/huggingface/transformers)
-- [faiss](https://github.com/facebookresearch/faiss)
-- Python 3.6+
+| Application  | Description  |
+|:----------|:-------------|
+| [paperai](https://github.com/neuml/paperai) | AI-powered literature discovery and review engine for medical/scientific papers |
+| [tldrstory](https://github.com/neuml/tldrstory) | AI-powered understanding of headlines and story text |
+| [neuspo](https://neuspo.com) | Fact-driven, real-time sports event and news site |
+| [codequestion](https://github.com/neuml/codequestion) | Ask coding questions directly from the terminal |
+
+txtai is built with Python 3.6+, [Hugging Face Transformers](https://github.com/huggingface/transformers), [Sentence Transformers](https://github.com/UKPLab/sentence-transformers) and [FastAPI](https://github.com/tiangolo/fastapi)
 
 ## Installation
 
@@ -57,21 +63,23 @@ You can also install txtai directly from GitHub. Using a Python Virtual Environm
 
     pip install git+https://github.com/neuml/txtai
 
-Python 3.6+ is supported
+Python 3.6+ is supported. txtai has the following environment specific prerequisites.
 
-Windows and macOS systems have the following prerequisites. No additional steps for Linux.
+### Linux
 
-### Windows
-
-Install [C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+Optional audio transcription requires a [system library to be installed](https://github.com/bastibe/python-soundfile#installation)
 
 ### macOS
 
 Run `brew install libomp` see [this link](https://github.com/kyamagu/faiss-wheels#prerequisite)
 
+### Windows
+
+Install [C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+
 ## Examples
 
-The examples directory has a series of examples and notebooks giving an overview of txtai. See the list of notebooks below.
+The examples directory has a series of notebooks and applications giving an overview of txtai. See the sections below.
 
 ### Notebooks
 
@@ -92,271 +100,16 @@ The examples directory has a series of examples and notebooks giving an overview
 | [Similarity search with images](https://github.com/neuml/txtai/blob/master/examples/13_Similarity_search_with_images.ipynb) | Embed images and text into the same space for search | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/neuml/txtai/blob/master/examples/13_Similarity_search_with_images.ipynb) |
 | [Run pipeline workflows](https://github.com/neuml/txtai/blob/master/examples/14_Run_pipeline_workflows.ipynb) | Simple yet powerful constructs to efficiently process data | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/neuml/txtai/blob/master/examples/14_Run_pipeline_workflows.ipynb) |
 
-## Configuration
+### Applications
 
-The following sections cover available settings for each txtai component. See the example notebooks for detailed examples on how to use each txtai component.
+| Application  | Description  | 
+|:----------|:-------------|
+| [Demo query shell](https://github.com/neuml/txtai/blob/master/examples/demo.py) | Example application for search and indexing |
+| [Image search](https://github.com/neuml/txtai/blob/master/examples/images.py) | Streamlit image search application |
 
-### Embeddings
+### Documentation
 
-An Embeddings instance is the engine that provides similarity search. Embeddings can be used to run ad-hoc similarity comparisions or build/search large indices.
-
-Embeddings parameters are set through the constructor. Examples below.
-
-```python
-# Transformers embeddings model
-Embeddings({"method": "transformers",
-            "path": "sentence-transformers/bert-base-nli-mean-tokens"})
-
-# Word embeddings model
-Embeddings({"path": vectors,
-            "storevectors": True,
-            "scoring": "bm25",
-            "pca": 3,
-            "quantize": True})
-```
-
-#### method
-```yaml
-method: transformers|words
-```
-
-Sets the sentence embeddings method to use. When set to _transformers_, the embeddings object builds sentence embeddings using the sentence transformers. Otherwise a word embeddings model is used. Defaults to words.
-
-#### path
-```yaml
-path: string
-```
-
-Required field that sets the path for a vectors model. When method set to _transformers_, this must be a path to a Hugging Face transformers model. Otherwise,
-it must be a path to a local word embeddings model.
-
-#### tokenize
-```yaml
-tokenize: boolean
-```
-
-Enables string tokenization (defaults to true). This method applies tokenization rules that work best with English language text and help increase the
-quality of English language sentence embeddings. This should be disabled when working with non-English text.
-
-#### storevectors
-```yaml
-storevectors: boolean
-```
-
-Enables copying of a vectors model set in path into the embeddings models output directory on save. This option enables a fully encapsulated index with no external file dependencies.
-
-#### scoring
-```yaml
-scoring: bm25|tfidf|sif
-```
-
-For word embedding models, a scoring model allows building weighted averages of word vectors for a given sentence. Supports BM25, tf-idf and SIF (smooth inverse frequency) methods. If a scoring method is not provided, mean sentence embeddings are built.
-
-#### pca
-```yaml
-pca: int
-```
-
-Removes _n_ principal components from generated sentence embeddings. When enabled, a TruncatedSVD model is built to help with dimensionality reduction. After pooling of vectors creates a single sentence embedding, this method is applied.
-
-#### backend
-```yaml
-backend: annoy|faiss|hnsw
-```
-
-Approximate Nearest Neighbor (ANN) index backend for storing generated sentence embeddings. Defaults to Faiss for Linux/macOS and Annoy for Windows. Faiss currently is not supported on Windows.
-
-Backend-specific settings are set with a corresponding configuration object having the same name as the backend (i.e. annoy, faiss, or hnsw). None of these are required and are set to defaults if omitted.
-
-#### annoy
-```yaml
-annoy:
-  ntrees: number of trees (int) - defaults to 10
-  searchk: search_k search setting (int) - defaults to -1
-```
-
-See [Annoy documentation](https://github.com/spotify/annoy#full-python-api) for more information on these parameters.
-
-#### faiss
-```yaml
-faiss:
-  components: Comma separated list of components - defaults to None
-  nprobe: search probe setting (int) - defaults to 6
-```
-
-See Faiss documentation on the [index factory](https://github.com/facebookresearch/faiss/wiki/The-index-factory) and [search](https://github.com/facebookresearch/faiss/wiki/Faster-search) for more information on these parameters.
-
-#### hnsw
-```yaml
-hnsw:
-  efconstruction:  ef_construction param for init_index (int) - defaults to 200
-  m: M param for init_index (int) - defaults to 16
-  randomseed: random-seed param for init_index (init) - defaults to 100
-  efsearch: ef search param (int) - defaults to None and not set
-```
-
-See [Hnswlib documentation](https://github.com/nmslib/hnswlib/blob/master/ALGO_PARAMS.md) for more information on these parameters.
-
-#### quantize
-```yaml
-quantize: boolean
-```
-
-Enables quanitization of generated sentence embeddings. If the index backend supports it, sentence embeddings will be stored with 8-bit precision vs 32-bit.
-Only Faiss currently supports quantization.
-
-### Pipelines
-
-txtai provides a light wrapper around a couple of the Hugging Face pipelines. All pipelines have the following common parameters.
-
-#### path
-```yaml
-path: string
-```
-
-Required path to a Hugging Face model
-
-#### quantize
-```yaml
-quantize: boolean
-```
-
-Enables dynamic quantization of the Hugging Face model. This is a runtime setting and doesn't save space. It is used to improve the inference time performance of models.
-
-#### gpu
-```yaml
-gpu: boolean
-```
-
-Enables GPU inference.
-
-#### model
-```yaml
-model: Hugging Face pipeline or txtai pipeline
-```
-
-Shares the underlying model of the passed in pipeline with this pipeline. This allows having variations of a pipeline without having to store multiple copies of the full model in memory.
-
-### Extractor
-
-An Extractor pipeline is a combination of an embeddings query and an Extractive QA model. Filtering the context for a QA model helps maximize performance of the model.
-
-Extractor parameters are set as constructor arguments. Examples below.
-
-```python
-Extractor(embeddings, path, quantize, gpu, model, tokenizer)
-```
-
-#### embeddings
-```yaml
-embeddings: Embeddings object instance
-```
-
-Embeddings object instance. Used to query and find candidate text snippets to run the question-answer model against.
-
-#### tokenizer
-```yaml
-tokenizer: Tokenizer function
-```
-
-Optional custom tokenizer function to parse input queries
-
-### Labels
-
-A Labels pipeline uses a zero shot classification model to apply labels to input text. 
-
-Labels parameters are set as constructor arguments. Examples below.
-
-```python
-Labels()
-Labels("roberta-large-mnli")
-```
-
-### Similarity
-
-A Similarity pipeline is also a zero shot classifier model where the labels are the queries. The results are transposed to get scores per query/label vs scores per input text. 
-
-Similarity parameters are set as constructor arguments. Examples below.
-
-```python
-Similarity()
-Similarity("roberta-large-mnli")
-```
-
-### API
-
-txtai has a full-featured API that can optionally be enabled for any txtai process. All functionality found in txtai can be accessed via the API. The following is an example configuration and startup script for the API.
-
-Note that this configuration file enables all functionality (embeddings, extractor, labels, similarity). It is suggested that separate processes are used for each instance of a txtai component.
-
-```yaml
-# Index file path
-path: /tmp/index
-
-# Allow indexing of documents
-writable: True
-
-# Embeddings settings
-embeddings:
-  method: transformers
-  path: sentence-transformers/bert-base-nli-mean-tokens
-
-# Extractor settings
-extractor:
-  path: distilbert-base-cased-distilled-squad
-
-# Labels settings
-labels:
-
-# Similarity settings
-similarity:
-```
-
-Assuming this YAML content is stored in a file named index.yml, the following command starts the API process.
-
-```
-CONFIG=index.yml uvicorn "txtai.api:app"
-```
-
-uvicorn is a full-featured production ready server with support for SSL and more. See the [uvicorn deployment guide](https://www.uvicorn.org/deployment/) for details.
-
-#### Docker
-
-A Dockerfile with commands to install txtai, all dependencies and default configuration is available in this repository.
-
-The Dockerfile can be copied from the docker directory on GitHub locally. The following commands show how to run the API process.
-
-```bash
-docker build -t txtai.api -f docker/api.Dockerfile .
-docker run --name txtai.api -p 8000:8000 --rm -it txtai.api
-
-# Alternatively, if nvidia-docker is installed, the build will support GPU runtimes
-docker run --name txtai.api --runtime=nvidia -p 8000:8000 --rm -it txtai.api
-```
-
-This will bring up an API instance without having to install Python, txtai or any dependencies on your machine!
-
-#### Differences between Python and API
-
-The txtai API provides all the major functionality found in this project. But there are differences due to the nature of JSON and differences across the supported programming languages.
-
-|  Difference  |    Python    |  API  |  Reason  |
-|:-------------|:-------------|:------|:---------|
-| Return Types | tuples | objects | Consistency across languages. For example, (id, score) in Python is {"id": value, "score": value} via API |
-| Extractor    | extract() | extractor.extract() | Extractor pipeline is a callable object in Python |
-| Labels       | labels()  | labels.label() | Labels pipeline is a callable object in Python that supports both string and list input |
-| Similarity   | similarity() | similarity.similarity() | Similarity pipeline a callable object in Python that supports both string and list input |
-
-#### Supported language bindings
-
-The following programming languages have txtai bindings:
-
-- [JavaScript](https://github.com/neuml/txtai.js)
-- [Java](https://github.com/neuml/txtai.java)
-- [Rust](https://github.com/neuml/txtai.rs)
-- [Go](https://github.com/neuml/txtai.go)
-
-See each of the projects above for details on how to install and use. Please add an issue to request additional language bindings!
+Full documentation on txtai including configuration settings for pipelines, workflows, indexing and the API can be found here - [https://neuml.github.io/txtai](https://neuml.github.io/txtai)
 
 ### Contributing
 
