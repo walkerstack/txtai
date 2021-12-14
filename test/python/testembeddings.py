@@ -105,7 +105,7 @@ class TestEmbeddings(unittest.TestCase):
         data = [(uid, text, None) for uid, text in enumerate(self.data)]
 
         # Reset embeddings for test
-        self.embeddings.embeddings = None
+        self.embeddings.ann = None
 
         # Create an index for the list of text
         self.embeddings.upsert(data)
