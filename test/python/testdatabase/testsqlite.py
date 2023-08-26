@@ -4,11 +4,11 @@ SQLite module tests
 
 from txtai.embeddings import Embeddings
 
-from .testfiledb import Common
+from .testrdbms import Common
 
 
 # pylint: disable=R0904
-class TestSQLite(Common.TestFileDB):
+class TestSQLite(Common.TestRDBMS):
     """
     Embeddings with content stored in SQLite tests.
     """
@@ -42,6 +42,27 @@ class TestSQLite(Common.TestFileDB):
 
         if cls.embeddings:
             cls.embeddings.close()
+
+    def testFunction(self):
+        """
+        Test custom functions
+        """
+
+        embeddings = Embeddings(
+            {
+                "path": "sentence-transformers/nli-mpnet-base-v2",
+                "content": self.backend,
+                "functions": [{"name": "length", "function": "testdatabase.testsqlite.length"}],
+            }
+        )
+
+        # Create an index for the list of text
+        embeddings.index([(uid, text, None) for uid, text in enumerate(self.data)])
+
+        # Search for best match
+        result = embeddings.search("select length(text) length from txtai where id = 0", 1)[0]
+
+        self.assertEqual(result["length"], 39)
 
 
 def length(text):
