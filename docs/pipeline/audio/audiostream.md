@@ -42,7 +42,7 @@ from txtai import Application
 
 # Create and run pipeline with workflow
 app = Application("config.yml")
-list(app.workflow("audiostream", ["numpy data"]))
+list(app.workflow("audiostream", [["numpy data", "sample rate"]]))
 ```
 
 ### Run with API
@@ -53,7 +53,7 @@ CONFIG=config.yml uvicorn "txtai.api:app" &
 curl \
   -X POST "http://localhost:8000/workflow" \
   -H "Content-Type: application/json" \
-  -d '{"name":"audiostream", "elements":["numpy data"]}'
+  -d '{"name":"audiostream", "elements":[["numpy data", "sample rate"]]}'
 ```
 
 ## Methods
