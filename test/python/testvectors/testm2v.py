@@ -21,7 +21,7 @@ class TestModel2Vec(unittest.TestCase):
         Create Model2Vec instance.
         """
 
-        cls.model = VectorsFactory.create({"method": "model2vec", "path": "minishlab/M2V_base_output"}, None)
+        cls.model = VectorsFactory.create({"path": "minishlab/potion-base-8M"}, None)
 
     def testIndex(self):
         """
